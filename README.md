@@ -8,7 +8,7 @@ Application de transport type Uber/Heetch optimisée pour la Côte d'Ivoire et l
 - **Base de données**: PostgreSQL
 - **Cache**: Redis
 - **Mobile (Rider)**: Flutter
-- **Admin Dashboard**: React + TypeScript + Vite + Material-UI
+- **Admin Dashboard**: React + Material-UI
 - **Déploiement**: Docker Compose
 
 ## 🚀 Démarrage Rapide
@@ -17,8 +17,6 @@ Application de transport type Uber/Heetch optimisée pour la Côte d'Ivoire et l
 
 - Docker & Docker Compose
 - Git
-- Flutter (pour l'app mobile)
-- Node.js (pour l'app admin en développement local)
 
 ### Installation
 
@@ -28,7 +26,7 @@ git clone <repository-url>
 cd mwendo-citymoov
 ```
 
-2. Créer le fichier d'environnement:
+2. Copier le fichier d'environnement:
 ```bash
 cp .env.example .env
 ```
@@ -53,37 +51,18 @@ docker-compose up -d
 6. Accéder aux services:
    - Backend API: http://localhost:4000
    - Admin Dashboard: http://localhost:3000
-   - Health Check: http://localhost:4000/health
+   - API Docs: http://localhost:4000/api/docs
 
 ## 📱 Application Mobile
 
 L'application Flutter Rider est dans le dossier `mobile/rider/`.
 
-Pour la lancer en développement:
+Pour la lancer:
 ```bash
 cd mobile/rider
 flutter pub get
 flutter run
 ```
-
-**Note**: Assurez-vous de mettre à jour l'URL de l'API dans `lib/services/api_service.dart` pour pointer vers votre backend.
-
-## 🖥️ Admin Dashboard
-
-L'application React TypeScript Admin est dans le dossier `admin/`.
-
-Pour la lancer en développement local:
-```bash
-cd admin
-npm install
-npm run dev
-```
-
-L'application utilise:
-- **React** avec **TypeScript** pour la sécurité des types
-- **Vite** pour un développement rapide
-- **Material-UI** pour l'interface utilisateur
-- **React Router** pour la navigation
 
 ## 🔧 Développement
 
@@ -105,16 +84,22 @@ npm install
 npm run dev
 ```
 
+L'application utilise:
+- **React** avec **TypeScript** pour la sécurité des types
+- **Vite** pour un développement rapide
+- **Material-UI** pour l'interface utilisateur
+- **React Router** pour la navigation
+
 ## 📋 Fonctionnalités
 
-### Rider (Application Mobile)
+### Rider
 - Inscription/Connexion via OTP
 - Réservation de course
 - Suivi en temps réel
 - Paiement (Mobile Money, espèces, carte)
 - Historique et notation
 
-### Admin (Dashboard Web)
+### Admin
 - Gestion des utilisateurs
 - Validation des drivers
 - Gestion des courses et litiges
@@ -134,21 +119,20 @@ npm run dev
 - Langues: Français, Wolof, Baoulé
 - Paiements: Orange Money, MTN Mobile Money
 - Optimisation 2G/3G
-- Mode hors ligne (à venir)
+- Mode hors ligne
 
 ## 📝 Documentation API
 
-Les endpoints API sont documentés dans le code source. Consulter:
-- `backend/lib/citymoov_web/router.ex` pour la liste des routes
-- Les contrôleurs dans `backend/lib/citymoov_web/controllers/`
+Consulter `/api/docs` une fois le backend démarré.
 
 ## 🐳 Déploiement Production
 
 1. Configurer les variables d'environnement sur le VPS
-2. Utiliser `docker-compose.prod.yml` pour la production (à créer)
+2. Utiliser `docker-compose.prod.yml` pour la production
 3. Configurer un reverse proxy (Nginx) avec SSL
 4. Configurer les backups PostgreSQL
 
 ## 📄 Licence
 
 Propriétaire - Tous droits réservés
+

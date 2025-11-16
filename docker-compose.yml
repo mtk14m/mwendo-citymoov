@@ -1,0 +1,108 @@
+
+services:
+  db:
+    image: postgres:14
+    container_name: citymoov_db
+    environment:
+      POSTGRES_USER: citymoov
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-citymoov_dev}
+      POSTGRES_DB: citymoov_prod
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citymoov"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: citymoov_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: citymoov_backend
+    environment:
+      DATABASE_URL: postgres://citymoov:${DB_PASSWORD:-citymoov_dev}@db:5432/citymoov_prod
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      FLUTTERWAVE_SECRET_KEY: ${FLUTTERWAVE_SECRET_KEY}
+      FLUTTERWAVE_PUBLIC_KEY: ${FLUTTERWAVE_PUBLIC_KEY}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER}
+      FIREBASE_SERVER_KEY: ${FIREBASE_SERVER_KEY}
+      MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN}
+      PORT: 4000
+      PHX_HOST: ${PHX_HOST:-localhost}
+    ports:
+      - "4000:4000"
+    expose:
+      - "4000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - backend_build:/app/_build
+    command: >
+      sh -c "
+        mix deps.get &&
+        mix ecto.create || true &&
+        mix ecto.migrate || true &&
+        mix phx.server
+      "
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: citymoov_admin
+    ports:
+      - "3000:3000"
+    expose:
+      - "3000"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: citymoov_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf.dev:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/ssl:/etc/letsencrypt:ro
+      - ./nginx/certbot:/var/www/certbot:ro
+    depends_on:
+      - backend
+      - admin
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_build:
+

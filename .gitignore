@@ -1,0 +1,52 @@
+# Environment variables
+.env
+.env.local
+
+# Elixir
+/_build/
+/deps/
+*.beam
+*.ez
+erl_crash.dump
+*.swp
+*.swo
+*~
+
+# Phoenix
+/priv/static/
+/priv/cert/
+
+# PostgreSQL
+*.sqlite
+*.sqlite3
+
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Flutter
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/pubspec.lock
+**/.idea/
+**/*.iml
+**/.vscode/
+
+# React
+admin/build/
+admin/.env.local
+admin/.env.development.local
+admin/.env.test.local
+admin/.env.production.local
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
